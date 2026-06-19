@@ -434,6 +434,12 @@ function addWord(day, word, meanings){
   });
   saveData(DB);
 }
+
+function deleteWord(day, id){
+  DB[day] = getDayWords(day).filter(word => word.id !== id);
+  saveData(DB);
+}
+  
 function getAllDays(){
   return Object.keys(DB).filter(d => DB[d] && DB[d].length>0)
     .sort((a,b)=>Number(a)-Number(b));
@@ -663,7 +669,41 @@ function renderSavePage(){
   } else {
     [...list].reverse().forEach(w=>{
       const item = el("div", {class:"saved-item"});
-      item.appendChild(el("div", {class:"saved-word", text:w.word}));
+
+const header = el("div", {
+  style:"display:flex;justify-content:space-between;align-items:center;"
+});
+
+const wordTitle = el("div", {
+  class:"saved-word",
+  text:w.word
+});
+
+const deleteBtn = el("button", {
+  text:"삭제",
+  style:`
+    background:#ef5350;
+    color:white;
+    border:none;
+    border-radius:8px;
+    padding:6px 12px;
+    font-size:13px;
+    font-weight:700;
+  `
+});
+
+deleteBtn.onclick = ()=>{
+  if(confirm(`"${w.word}" 단어를 삭제할까요?`)){
+    deleteWord(day, w.id);
+    render();
+  }
+};
+
+header.appendChild(wordTitle);
+header.appendChild(deleteBtn);
+
+item.appendChild(header);
+      
       const meaningsLine = el("div", {class:"saved-meanings"});
       w.meanings.forEach(m=>{
         const posLabel = POS_OPTIONS.find(p=>p.key===m.pos)?.label.split("(")[0] || m.pos;
