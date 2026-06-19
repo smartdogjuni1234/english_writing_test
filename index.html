@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>소림이의 영어공부를 위한 앱</title>
+<style>
+  :root{
+    --bg:#fdf6ec;
+    --card:#ffffff;
+    --primary:#ff8a65;
+    --primary-dark:#e8714f;
+    --secondary:#7986cb;
+    --text:#3e3226;
+    --muted:#9c8f80;
+    --correct:#66bb6a;
+    --wrong:#ef5350;
+    --border:#eee0d2;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-tap-highlight-color:transparent;
+  }
+  #app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    padding:20px 16px 40px;
+    display:flex;
+    flex-direction:column;
+  }
+  h1.title{
+    font-size:22px;
+    text-align:center;
+    margin:18px 0 30px;
+    color:var(--primary-dark);
+    font-weight:800;
+  }
+  h2.page-title{
+    font-size:19px;
+    text-align:center;
+    margin:4px 0 20px;
+    font-weight:700;
+    color:var(--text);
+  }
+  .day-badge{
+    text-align:center;
+    font-size:13px;
+    color:var(--secondary);
+    font-weight:700;
+    margin-bottom:8px;
+  }
+  .menu-grid{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  button{
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .menu-btn{
+    background:var(--card);
+    border:2px solid var(--border);
+    border-radius:18px;
+    padding:22px 16px;
+    font-size:18px;
+    font-weight:700;
+    color:var(--text);
+    box-shadow:0 3px 0 var(--border);
+    transition:transform .08s;
+  }
+  .menu-btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--border);}
+  .back-btn{
+    align-self:flex-start;
+    background:none;
+    border:none;
+    font-size:15px;
+    color:var(--secondary);
+    font-weight:700;
+    padding:6px 0 18px;
+    display:flex;
+    align-items:center;
+    gap:4px;
+  }
+  .section{display:flex;flex-direction:column;flex:1;}
+  .primary-btn{
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    border-radius:14px;
+    padding:14px;
+    font-size:16px;
+    font-weight:700;
+    box-shadow:0 3px 0 var(--primary-dark);
+  }
+  .primary-btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--primary-dark);}
+  .primary-btn:disabled{
+    background:#d9cfc2;
+    box-shadow:none;
+    color:#fff;
+  }
+  .secondary-btn{
+    background:var(--secondary);
+    color:#fff;
+    border:none;
+    border-radius:14px;
+    padding:14px;
+    font-size:16px;
+    font-weight:700;
+    box-shadow:0 3px 0 #5c6bc0;
+  }
+  .secondary-btn:active{transform:translateY(2px); box-shadow:0 1px 0 #5c6bc0;}
+  input[type=text], input[type=number]{
+    width:100%;
+    padding:14px;
+    font-size:16px;
+    border:2px solid var(--border);
+    border-radius:12px;
+    background:#fff;
+    color:var(--text);
+  }
+  input:focus{outline:2px solid var(--primary);}
+
+  /* DAY page */
+  .day-input-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .day-input-row input{flex:1; text-align:center; font-weight:700;}
+  .day-current{
+    text-align:center;
+    background:#fff3ea;
+    border:1px solid var(--primary);
+    color:var(--primary-dark);
+    border-radius:12px;
+    padding:12px;
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  .day-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:14px;
+  }
+  .day-chip{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:8px 14px;
+    font-size:14px;
+    font-weight:600;
+    color:var(--muted);
+  }
+  .day-chip.active{
+    background:var(--primary);
+    color:#fff;
+    border-color:var(--primary);
+  }
+
+  /* word save form */
+  .form-group{margin-bottom:16px;}
+  .form-label{
+    font-size:13px;
+    font-weight:700;
+    color:var(--muted);
+    margin-bottom:6px;
+    display:block;
+  }
+  .pos-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:6px;
+  }
+  .pos-btn{
+    background:#fff;
+    border:2px solid var(--border);
+    border-radius:10px;
+    padding:8px 2px;
+    font-size:13px;
+    font-weight:700;
+    color:var(--muted);
+  }
+  .pos-btn.selected{
+    background:var(--secondary);
+    border-color:var(--secondary);
+    color:#fff;
+  }
+  .meaning-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:8px;
+    align-items:center;
+  }
+  .meaning-row input{flex:1;}
+  .remove-meaning{
+    background:#fff;
+    border:2px solid var(--wrong);
+    color:var(--wrong);
+    border-radius:10px;
+    width:40px;
+    height:40px;
+    font-size:18px;
+    font-weight:800;
+    flex-shrink:0;
+  }
+  .add-meaning-btn{
+    background:#fff;
+    border:2px dashed var(--secondary);
+    color:var(--secondary);
+    border-radius:10px;
+    padding:10px;
+    font-weight:700;
+    width:100%;
+    margin-top:4px;
+  }
+  .saved-list{
+    margin-top:24px;
+    border-top:2px solid var(--border);
+    padding-top:14px;
+  }
+  .saved-item{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 14px;
+    margin-bottom:10px;
+  }
+  .saved-word{font-weight:800; font-size:16px;}
+  .saved-meanings{font-size:14px; color:var(--muted); margin-top:4px;}
+  .pos-tag{
+    display:inline-block;
+    background:#ede7f6;
+    color:var(--secondary);
+    border-radius:6px;
+    padding:1px 6px;
+    font-size:11px;
+    font-weight:700;
+    margin-right:4px;
+  }
+
+  /* study card */
+  .study-wrap{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+  }
+  .flashcard{
+    width:100%;
+    min-height:240px;
+    background:#fff;
+    border-radius:22px;
+    box-shadow:0 6px 0 var(--border);
+    border:2px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    text-align:center;
+  }
+  .card-word{
+    font-size:32px;
+    font-weight:800;
+    color:var(--primary-dark);
+    margin-bottom:18px;
+    word-break:break-word;
+  }
+  .card-meaning-line{
+    font-size:16px;
+    margin:3px 0;
+  }
+  .nav-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:24px;
+    width:100%;
+  }
+  .arrow-btn{
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    width:56px;
+    height:56px;
+    border-radius:50%;
+    font-size:22px;
+    font-weight:800;
+    box-shadow:0 3px 0 var(--primary-dark);
+  }
+  .arrow-btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--primary-dark);}
+  .card-counter{
+    font-weight:700;
+    color:var(--muted);
+    min-width:70px;
+    text-align:center;
+  }
+
+  /* review */
+  .review-mode-grid{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .quiz-wrap{
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    gap:18px;
+  }
+  .quiz-progress{
+    text-align:center;
+    font-weight:700;
+    color:var(--muted);
+    font-size:14px;
+  }
+  .quiz-card{
+    background:#fff;
+    border:2px solid var(--border);
+    border-radius:20px;
+    padding:30px 20px;
+    text-align:center;
+    min-height:140px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:8px;
+  }
+  .quiz-prompt{
+    font-size:28px;
+    font-weight:800;
+    color:var(--primary-dark);
+    word-break:break-word;
+  }
+  .feedback{
+    text-align:center;
+    font-size:22px;
+    font-weight:900;
+    padding:10px;
+    border-radius:12px;
+  }
+  .feedback.correct{color:var(--correct);}
+  .feedback.wrong{color:var(--wrong);}
+  .answer-reveal{
+    text-align:center;
+    font-size:14px;
+    color:var(--muted);
+    margin-top:-6px;
+  }
+  .result-wrap{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    align-items:center;
+  }
+  .score-box{
+    background:#fff;
+    border:2px solid var(--primary);
+    border-radius:18px;
+    padding:24px;
+    font-size:30px;
+    font-weight:900;
+    color:var(--primary-dark);
+    width:100%;
+    text-align:center;
+  }
+  .wrong-list{
+    width:100%;
+  }
+  .wrong-item{
+    background:#fff;
+    border:1px solid var(--wrong);
+    border-radius:12px;
+    padding:10px 14px;
+    margin-bottom:8px;
+    font-size:14px;
+  }
+  .wrong-item b{color:var(--wrong);}
+  .empty-msg{
+    text-align:center;
+    color:var(--muted);
+    padding:40px 10px;
+    font-size:15px;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ===================== 데이터 저장 ===================== */
+const STORAGE_KEY = "solim_word_app_data_v1";
+const CURRENT_DAY_KEY = "solim_word_app_current_day_v1";
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  }catch(e){ return {}; }
+}
+function saveData(data){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+function getCurrentDay(){
+  return localStorage.getItem(CURRENT_DAY_KEY) || null;
+}
+function setCurrentDay(day){
+  localStorage.setItem(CURRENT_DAY_KEY, String(day));
+}
+
+let DB = loadData(); // { "1": [ {id, word, meanings:[{text,pos}]} ], "2": [...] }
+
+function getDayWords(day){
+  if(!DB[day]) DB[day] = [];
+  return DB[day];
+}
+function addWord(day, word, meanings){
+  const list = getDayWords(day);
+  list.push({
+    id: Date.now() + "_" + Math.random().toString(36).slice(2,7),
+    word: word.trim(),
+    meanings: meanings.map(m => ({text:m.text.trim(), pos:m.pos}))
+  });
+  saveData(DB);
+}
+function getAllDays(){
+  return Object.keys(DB).filter(d => DB[d] && DB[d].length>0)
+    .sort((a,b)=>Number(a)-Number(b));
+}
+
+/* ===================== 라우터 ===================== */
+const POS_OPTIONS = [
+  {key:"adj", label:"형용사(adj)"},
+  {key:"n", label:"명사(n)"},
+  {key:"v", label:"동사(v)"},
+  {key:"adv", label:"부사(adv)"},
+  {key:"prep", label:"전치사(prep)"},
+  {key:"pron", label:"대명사(pron)"},
+  {key:"conj", label:"접속사(conj)"},
+  {key:"int", label:"감탄사(int)"}
+];
+
+const app = document.getElementById("app");
+let state = {
+  page: "main", // main, day, save, study, review, reviewQuiz, reviewResult
+};
+
+function render(){
+  app.innerHTML = "";
+  if(state.page === "main") renderMain();
+  else if(state.page === "day") renderDayPage();
+  else if(state.page === "save") renderSavePage();
+  else if(state.page === "study") renderStudyPage();
+  else if(state.page === "review") renderReviewMenu();
+  else if(state.page === "reviewQuiz") renderReviewQuiz();
+  else if(state.page === "reviewResult") renderReviewResult();
+}
+
+function goMain(){
+  state = {page:"main"};
+  render();
+}
+
+function backBtn(onClick){
+  const b = document.createElement("button");
+  b.className = "back-btn";
+  b.innerHTML = "&larr; 메인으로";
+  b.onclick = onClick || goMain;
+  return b;
+}
+
+function el(tag, props={}, children=[]){
+  const e = document.createElement(tag);
+  Object.entries(props).forEach(([k,v])=>{
+    if(k==="class") e.className = v;
+    else if(k==="text") e.textContent = v;
+    else if(k==="html") e.innerHTML = v;
+    else if(k.startsWith("on")) e[k]=v;
+    else e.setAttribute(k,v);
+  });
+  (Array.isArray(children)?children:[children]).forEach(c=>{
+    if(c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  });
+  return e;
+}
+
+/* ===================== 메인 페이지 ===================== */
+function renderMain(){
+  const wrap = el("div", {class:"section"});
+  wrap.appendChild(el("h1", {class:"title", text:"소림이의 영어공부를 위한 앱"}));
+
+  const day = getCurrentDay();
+  if(day){
+    wrap.appendChild(el("div", {class:"day-badge", text:`현재 DAY: ${day}`}));
+  }
+
+  const grid = el("div", {class:"menu-grid"});
+  const items = [
+    {label:"DAY", page:"day"},
+    {label:"단어저장", page:"save"},
+    {label:"단어공부", page:"study"},
+    {label:"단어복습", page:"review"}
+  ];
+  items.forEach(it=>{
+    const b = el("button", {class:"menu-btn", text:it.label});
+    b.onclick = ()=>{
+      if(it.page !== "day" && !getCurrentDay()){
+        alert("먼저 DAY를 지정해주세요!");
+        state = {page:"day"};
+        render();
+        return;
+      }
+      if(it.page === "save") state = {page:"save", meanings:[{text:"", pos:"n"}]};
+      else if(it.page === "study") state = {page:"study", index:0};
+      else state = {page: it.page};
+      render();
+    };
+    grid.appendChild(b);
+  });
+  wrap.appendChild(grid);
+  app.appendChild(wrap);
+}
+
+/* ===================== DAY 페이지 ===================== */
+function renderDayPage(){
+  const wrap = el("div", {class:"section"});
+  wrap.appendChild(backBtn());
+  wrap.appendChild(el("h2", {class:"page-title", text:"DAY 지정하기"}));
+
+  const cur = getCurrentDay();
+  if(cur){
+    wrap.appendChild(el("div", {class:"day-current", text:`현재 선택된 DAY: ${cur} (단어 ${getDayWords(cur).length}개)`}));
+  }
+
+  const row = el("div", {class:"day-input-row"});
+  const input = el("input", {type:"number", placeholder:"숫자 입력 (예: 1)"});
+  const goBtn = el("button", {class:"primary-btn", text:"실행"});
+  goBtn.style.width = "100px";
+  goBtn.onclick = ()=>{
+    const v = input.value.trim();
+    if(!v || isNaN(v)){
+      alert("숫자를 입력해주세요!");
+      return;
+    }
+    setCurrentDay(Number(v));
+    getDayWords(Number(v));
+    render();
+  };
+  row.appendChild(input);
+  row.appendChild(goBtn);
+  wrap.appendChild(row);
+
+  const allDays = getAllDays();
+  if(allDays.length){
+    wrap.appendChild(el("div", {class:"form-label", text:"저장된 DAY 목록 (탭하여 전환)"}));
+    const list = el("div", {class:"day-list"});
+    allDays.forEach(d=>{
+      const chip = el("button", {class:"day-chip" + (cur===d? " active":""), text:`DAY ${d} (${getDayWords(d).length})`});
+      chip.onclick = ()=>{ setCurrentDay(d); render(); };
+      list.appendChild(chip);
+    });
+    wrap.appendChild(list);
+  }
+
+  app.appendChild(wrap);
+}
+
+/* ===================== 단어 저장 페이지 ===================== */
+function renderSavePage(){
+  const day = getCurrentDay();
+  const wrap = el("div", {class:"section"});
+  wrap.appendChild(backBtn());
+  wrap.appendChild(el("h2", {class:"page-title", text:"단어 저장"}));
+  wrap.appendChild(el("div", {class:"day-badge", text:`DAY ${day}에 저장됩니다`}));
+
+  if(!state.meanings) state.meanings = [{text:"", pos:"n"}];
+
+  // 영어 단어 입력
+  const wordGroup = el("div", {class:"form-group"});
+  wordGroup.appendChild(el("label", {class:"form-label", text:"영어 철자"}));
+  const wordInput = el("input", {type:"text", placeholder:"예: apple", id:"word-input"});
+  wordInput.value = state.wordValue || "";
+  wordInput.oninput = (e)=>{ state.wordValue = e.target.value; };
+  wordGroup.appendChild(wordInput);
+  wrap.appendChild(wordGroup);
+
+  // 뜻 입력 (여러개)
+  const meaningGroup = el("div", {class:"form-group"});
+  meaningGroup.appendChild(el("label", {class:"form-label", text:"한글 뜻 (품사를 선택하세요)"}));
+
+  state.meanings.forEach((m, idx)=>{
+    const block = el("div", {style:"margin-bottom:14px; padding-bottom:14px; border-bottom:1px dashed var(--border);"});
+
+    const row = el("div", {class:"meaning-row"});
+    const meaningInput = el("input", {type:"text", placeholder:"한글 뜻 입력"});
+    meaningInput.value = m.text;
+    meaningInput.oninput = (e)=>{ state.meanings[idx].text = e.target.value; };
+    row.appendChild(meaningInput);
+
+    if(state.meanings.length > 1){
+      const removeBtn = el("button", {class:"remove-meaning", text:"−"});
+      removeBtn.onclick = ()=>{
+        state.meanings.splice(idx,1);
+        render();
+      };
+      row.appendChild(removeBtn);
+    }
+    block.appendChild(row);
+
+    const posGrid = el("div", {class:"pos-grid"});
+    POS_OPTIONS.forEach(p=>{
+      const pb = el("button", {class:"pos-btn" + (m.pos===p.key? " selected":""), text:p.label});
+      pb.onclick = ()=>{
+        state.meanings[idx].pos = p.key;
+        render();
+      };
+      posGrid.appendChild(pb);
+    });
+    block.appendChild(posGrid);
+
+    meaningGroup.appendChild(block);
+  });
+
+  const addBtn = el("button", {class:"add-meaning-btn", text:"+ 뜻 추가하기"});
+  addBtn.onclick = ()=>{
+    state.meanings.push({text:"", pos:"n"});
+    render();
+  };
+  meaningGroup.appendChild(addBtn);
+  wrap.appendChild(meaningGroup);
+
+  const saveBtn = el("button", {class:"primary-btn", text:"단어 저장하기"});
+  saveBtn.onclick = ()=>{
+    const wordVal = (state.wordValue || "").trim();
+    const validMeanings = state.meanings.filter(m=>m.text.trim());
+    if(!wordVal){ alert("영어 철자를 입력해주세요!"); return; }
+    if(validMeanings.length===0){ alert("뜻을 1개 이상 입력해주세요!"); return; }
+    addWord(day, wordVal, validMeanings);
+    state.wordValue = "";
+    state.meanings = [{text:"", pos:"n"}];
+    render();
+    alert("저장되었습니다!");
+  };
+  wrap.appendChild(saveBtn);
+
+  // 저장된 단어 목록
+  const list = getDayWords(day);
+  const savedWrap = el("div", {class:"saved-list"});
+  savedWrap.appendChild(el("div", {class:"form-label", text:`DAY ${day} 저장된 단어 (${list.length}개)`}));
+  if(list.length===0){
+    savedWrap.appendChild(el("div", {class:"empty-msg", text:"아직 저장된 단어가 없습니다."}));
+  } else {
+    [...list].reverse().forEach(w=>{
+      const item = el("div", {class:"saved-item"});
+      item.appendChild(el("div", {class:"saved-word", text:w.word}));
+      const meaningsLine = el("div", {class:"saved-meanings"});
+      w.meanings.forEach(m=>{
+        const posLabel = POS_OPTIONS.find(p=>p.key===m.pos)?.label.split("(")[0] || m.pos;
+        meaningsLine.appendChild(el("span", {class:"pos-tag", text:posLabel}));
+        meaningsLine.appendChild(document.createTextNode(m.text + "  "));
+      });
+      item.appendChild(meaningsLine);
+      savedWrap.appendChild(item);
+    });
+  }
+  wrap.appendChild(savedWrap);
+
+  app.appendChild(wrap);
+}
+
+/* ===================== 단어 공부 페이지 ===================== */
+function renderStudyPage(){
+  const day = getCurrentDay();
+  const list = getDayWords(day);
+  const wrap = el("div", {class:"section"});
+  wrap.appendChild(backBtn());
+  wrap.appendChild(el("h2", {class:"page-title", text:"단어 공부"}));
+  wrap.appendChild(el("div", {class:"day-badge", text:`DAY ${day}`}));
+
+  if(list.length===0){
+    wrap.appendChild(el("div", {class:"empty-msg", text:"저장된 단어가 없습니다. 먼저 단어를 저장해주세요!"}));
+    app.appendChild(wrap);
+    return;
+  }
+
+  if(state.index === undefined) state.index = 0;
+  const idx = ((state.index % list.length) + list.length) % list.length;
+  const w = list[idx];
+
+  const studyWrap = el("div", {class:"study-wrap"});
+  const card = el("div", {class:"flashcard"});
+  card.appendChild(el("div", {class:"card-word", text:w.word}));
+  w.meanings.forEach(m=>{
+    const posLabel = POS_OPTIONS.find(p=>p.key===m.pos)?.label.split("(")[1]?.replace(")","") || m.pos;
+    card.appendChild(el("div", {class:"card-meaning-line", text:`[${posLabel}] ${m.text}`}));
+  });
+  studyWrap.appendChild(card);
+
+  const navRow = el("div", {class:"nav-row"});
+  const prevBtn = el("button", {class:"arrow-btn", text:"<"});
+  prevBtn.onclick = ()=>{ state.index = idx - 1; render(); };
+  const counter = el("div", {class:"card-counter", text:`${idx+1} / ${list.length}`});
+  const nextBtn = el("button", {class:"arrow-btn", text:">"});
+  nextBtn.onclick = ()=>{ state.index = idx + 1; render(); };
+  navRow.appendChild(prevBtn);
+  navRow.appendChild(counter);
+  navRow.appendChild(nextBtn);
+  studyWrap.appendChild(navRow);
+
+  wrap.appendChild(studyWrap);
+  app.appendChild(wrap);
+}
+
+/* ===================== 단어 복습 메뉴 ===================== */
+function renderReviewMenu(){
+  const day = getCurrentDay();
+  const list = getDayWords(day);
+  const wrap = el("div", {class:"section"});
+  wrap.appendChild(backBtn());
+  wrap.appendChild(el("h2", {class:"page-title", text:"단어 복습"}));
+  wrap.appendChild(el("div", {class:"day-badge", text:`DAY ${day}`}));
+
+  if(list.length===0){
+    wrap.appendChild(el("div", {class:"empty-msg", text:"저장된 단어가 없습니다. 먼저 단어를 저장해주세요!"}));
+    app.appendChild(wrap);
+    return;
+  }
+
+  const grid = el("div", {class:"review-mode-grid"});
+  const wordModeBtn = el("button", {class:"menu-btn", text:"영단어 보기 (뜻 맞추기)"});
+  wordModeBtn.onclick = ()=> startQuiz("word");
+  const meaningModeBtn = el("button", {class:"menu-btn", text:"한글 뜻 보기 (철자 맞추기)"});
+  meaningModeBtn.onclick = ()=> startQuiz("meaning");
+  grid.appendChild(wordModeBtn);
+  grid.appendChild(meaningModeBtn);
+  wrap.appendChild(grid);
+
+  app.appendChild(wrap);
+}
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function startQuiz(mode){
+  const day = getCurrentDay();
+  const list = getDayWords(day);
+  state = {
+    page: "reviewQuiz",
+    mode,
+    queue: shuffle(list),
+    qIndex: 0,
+    correctCount: 0,
+    wrongList: [],
+    answerValue: "",
+    feedback: null // {type:'correct'|'wrong', message}
+  };
+  render();
+}
+
+/* ===================== 복습 퀴즈 페이지 ===================== */
+function checkMeaningMatch(userInput, meanings){
+  const norm = s => s.trim().replace(/\s+/g,"");
+  const u = norm(userInput);
+  if(!u) return false;
+  return meanings.some(m => norm(m.text) === u);
+}
+function checkWordMatch(userInput, word){
+  return userInput.trim().toLowerCase() === word.trim().toLowerCase();
+}
+
+function renderReviewQuiz(){
+  const wrap = el("div", {class:"section"});
+  wrap.appendChild(backBtn(()=>{ if(confirm("복습을 중단하고 메인으로 돌아갈까요?")) goMain(); }));
+  wrap.appendChild(el("h2", {class:"page-title", text: state.mode==="word" ? "영단어 보기" : "한글 뜻 보기"}));
+
+  const quizWrap = el("div", {class:"quiz-wrap"});
+  quizWrap.appendChild(el("div", {class:"quiz-progress", text:`${state.qIndex+1} / ${state.queue.length}  (정답 ${state.correctCount})`}));
+
+  const current = state.queue[state.qIndex];
+  const card = el("div", {class:"quiz-card"});
+
+  if(state.mode === "word"){
+    card.appendChild(el("div", {class:"quiz-prompt", text:current.word}));
+  } else {
+    const meaningsText = current.meanings.map(m=>m.text).join(" / ");
+    card.appendChild(el("div", {class:"quiz-prompt", text:meaningsText, style:"font-size:22px;"}));
+  }
+  quizWrap.appendChild(card);
+
+  if(state.feedback){
+    const fb = el("div", {class:"feedback " + (state.feedback.type==="correct"?"correct":"wrong"), text: state.feedback.type==="correct" ? "정답" : "오답"});
+    quizWrap.appendChild(fb);
+    if(state.feedback.type === "wrong"){
+      const answerText = state.mode === "word"
+        ? current.meanings.map(m=>m.text).join(" / ")
+        : current.word;
+      quizWrap.appendChild(el("div", {class:"answer-reveal", text:`정답: ${answerText}`}));
+    }
+    const nextBtn = el("button", {class:"primary-btn", text: state.qIndex+1 < state.queue.length ? "다음 문제" : "결과 보기"});
+    nextBtn.onclick = ()=>{
+      if(state.qIndex+1 < state.queue.length){
+        state.qIndex += 1;
+        state.answerValue = "";
+        state.feedback = null;
+        render();
+      } else {
+        state.page = "reviewResult";
+        render();
+      }
+    };
+    quizWrap.appendChild(nextBtn);
+  } else {
+    const inputGroup = el("div", {class:"form-group"});
+    const ansInput = el("input", {type:"text", placeholder: state.mode==="word" ? "한글 뜻을 입력하세요" : "영단어 철자를 입력하세요"});
+    ansInput.value = state.answerValue || "";
+    ansInput.autofocus = true;
+    ansInput.oninput = (e)=>{ state.answerValue = e.target.value; };
+    ansInput.onkeydown = (e)=>{ if(e.key === "Enter") submitAnswer(); };
+    inputGroup.appendChild(ansInput);
+    quizWrap.appendChild(inputGroup);
+
+    const submitBtn = el("button", {class:"primary-btn", text:"확인"});
+    submitBtn.onclick = submitAnswer;
+    quizWrap.appendChild(submitBtn);
+
+    setTimeout(()=>{ ansInput.focus(); }, 0);
+  }
+
+  wrap.appendChild(quizWrap);
+  app.appendChild(wrap);
+}
+
+function submitAnswer(){
+  const current = state.queue[state.qIndex];
+  const userInput = state.answerValue || "";
+  let isCorrect = false;
+  if(state.mode === "word"){
+    isCorrect = checkMeaningMatch(userInput, current.meanings);
+  } else {
+    isCorrect = checkWordMatch(userInput, current.word);
+  }
+  if(isCorrect){
+    state.correctCount += 1;
+    state.feedback = {type:"correct"};
+  } else {
+    state.wrongList.push(current);
+    state.feedback = {type:"wrong"};
+  }
+  render();
+}
+
+/* ===================== 복습 결과 페이지 ===================== */
+function renderReviewResult(){
+  const wrap = el("div", {class:"section"});
+  wrap.appendChild(backBtn());
+  wrap.appendChild(el("h2", {class:"page-title", text:"복습 결과"}));
+
+  const resultWrap = el("div", {class:"result-wrap"});
+  const total = state.queue.length;
+  resultWrap.appendChild(el("div", {class:"score-box", text:`${state.correctCount} / ${total}`}));
+
+  if(state.wrongList.length > 0){
+    const wrongWrap = el("div", {class:"wrong-list"});
+    wrongWrap.appendChild(el("div", {class:"form-label", text:"틀린 단어 목록"}));
+    state.wrongList.forEach(w=>{
+      const meaningsText = w.meanings.map(m=>m.text).join(" / ");
+      const item = el("div", {class:"wrong-item"});
+      item.innerHTML = `<b>${w.word}</b> — ${meaningsText}`;
+      wrongWrap.appendChild(item);
+    });
+    resultWrap.appendChild(wrongWrap);
+  } else {
+    resultWrap.appendChild(el("div", {class:"empty-msg", text:"모두 정답입니다! 완벽해요 🎉"}));
+  }
+
+  const retryBtn = el("button", {class:"primary-btn", text:"다시하기"});
+  retryBtn.style.width = "100%";
+  retryBtn.onclick = ()=> startQuiz(state.mode);
+  resultWrap.appendChild(retryBtn);
+
+  const menuBtn = el("button", {class:"secondary-btn", text:"복습 메뉴로"});
+  menuBtn.style.width = "100%";
+  menuBtn.onclick = ()=>{ state = {page:"review"}; render(); };
+  resultWrap.appendChild(menuBtn);
+
+  wrap.appendChild(resultWrap);
+  app.appendChild(wrap);
+}
+
+/* ===================== 시작 ===================== */
+render();
+</script>
+</body>
+</html>
